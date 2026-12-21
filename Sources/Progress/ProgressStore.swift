@@ -41,7 +41,8 @@ final class ProgressStore: ObservableObject {
         didSet { defaults.set(repeatDaily, forKey: Keys.repeatDaily) }
     }
 
-    private let defaults = UserDefaults.standard
+    private let defaults: UserDefaults
+    private var isRollingForward = false
 
     private enum Keys {
         static let label = "progress.label"
@@ -52,7 +53,8 @@ final class ProgressStore: ObservableObject {
         static let repeatDaily = "progress.repeatDaily"
     }
 
-    private init() {
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         let calendar = Calendar.current
         let now = Date()
 
@@ -92,11 +94,13 @@ final class ProgressStore: ObservableObject {
     /// transitions are handled correctly) until the range covers "now"
     /// again. Safe to call every refresh tick — it's a no-op unless the
     /// range has actually elapsed.
-    func rollForwardIfNeeded(now: Date = Date()) {
-        guard repeatDaily else { return }
-        guard now >= endDate else { return }
+    func rollForwardIfNeeded(now: Date = Date(), calendar: Calendar = .current) {
+        // @Published observers may synchronously request another refresh while
+        // the old end date is still visible. Commit this pair exactly once.
+        guard !isRollingForward, repeatDaily, now >= endDate else { return }
+        isRollingForward = true
+        defer { isRollingForward = false }
 
-        let calendar = Calendar.current
         var newStart = startDate
         var newEnd = endDate
         var iterations = 0

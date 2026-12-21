@@ -10,6 +10,7 @@ let package = Package(
         .executableTarget(
             name: "Progress",
             path: "Sources/Progress"
-        )
+        ),
+        .testTarget(name: "ProgressTests", dependencies: ["Progress"])
     ]
 )

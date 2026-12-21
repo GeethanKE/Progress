@@ -1,0 +1,39 @@
+name: Optional responsiveness feedback
+description: Share a launch, wake or midnight observation without sending diagnostics.
+title: "[Feedback] Progress responsiveness"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a public issue. Please omit names, schedules, personal labels, files, screenshots and system logs. No background telemetry is collected.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Optional public feedback
+      options:
+        - label: I agree to share this observation publicly and allow it to be counted in an anonymous aggregate.
+          required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Progress version and macOS major version
+    validations:
+      required: true
+  - type: dropdown
+    id: event
+    attributes:
+      label: Which event did you observe?
+      options: [Launch, Wake, Midnight rollover]
+    validations:
+      required: true
+  - type: dropdown
+    id: response
+    attributes:
+      label: What happened?
+      options: [Updated promptly, Brief pause, Long pause, Did not update, Unexpected quit]
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Optional steps to reproduce and approximate pause duration
