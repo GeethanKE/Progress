@@ -27,6 +27,16 @@ useful 🎀
 
 <br>
 
+## Release results
+
+| Check | Result | Evidence |
+|---|---|---|
+| Distribution | v1.0.2, 298 KB disk image | [Release assets](../../releases/tag/v1.0.2) |
+| Daily rollover | Advances expired intervals by calendar days after midnight or wake | [ProgressStore](Sources/Progress/ProgressStore.swift) |
+| Settings | Local UserDefaults storage | [ProgressStore](Sources/Progress/ProgressStore.swift) |
+
+The download size measures the packaged app. UI hang times require a separate Instruments trace.
+
 ## how to install it 💫
 
 **if you have [Homebrew](https://brew.sh)** — this is the easiest way, one line, no dragging anything anywhere:
