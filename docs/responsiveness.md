@@ -2,7 +2,7 @@
 
 ## Reproduced defect
 
-When the last interval expired, the status item refreshed synchronously in response to a published date change. The observer could still see the previous end date and trigger another rollover while the first was in progress. A bounded observer probe on Apple M4 with Swift 6.4 re-entered twice at a maximum nesting limit of two. The same probe after the fix emitted one start change with nesting depth one. This counts calls and does not measure how long the UI hangs.
+When the last interval expired, the status item refreshed synchronously in response to a published date change. The observer could still see the previous end date and trigger another rollover while the first was in progress. A bounded observer probe on Apple M4 with Swift 6.4 emitted two start changes, reaching its safety limit of two nested callbacks. The same probe after the fix emitted one start change with nesting depth one. This counts calls and does not measure how long the UI hangs.
 
 The store now guards the paired update and the controller reads committed state on the main run loop. The test suite checks synchronous re-entry, stored dates after relaunch, disabled repeat, future end dates, recovery after sleep and both daylight-saving changes.
 
