@@ -35,7 +35,7 @@ useful 🎀
 | Daily rollover | Advances expired intervals by calendar days after midnight or wake | [ProgressStore](Sources/Progress/ProgressStore.swift) |
 | Settings | Local UserDefaults storage | [ProgressStore](Sources/Progress/ProgressStore.swift) |
 
-The download size measures the packaged app. UI hang times require a separate Instruments trace.
+The download size measures the packaged app. For the rollover regression, Instruments procedure and voluntary feedback form, see [responsiveness checks](docs/responsiveness.md).
 
 ## how to install it 💫
 

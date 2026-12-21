@@ -18,7 +18,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
     private var timer: Timer?
     private var cancellables = Set<AnyCancellable>()
-    private let store = ProgressStore.shared
+    private let store: ProgressStore
     private var settingsWindowController: SettingsWindowController?
 
     private let percentItem = NSMenuItem()
@@ -27,18 +27,20 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private var styleItems: [ProgressStyle: NSMenuItem] = [:]
     private var repeatDailyItem: NSMenuItem?
 
-    override init() {
+    init(store: ProgressStore = .shared) {
+        self.store = store
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
 
         statusItem.button?.image = IconRenderer.image(fraction: 0, style: store.style)
         statusItem.menu = buildMenu()
 
-        store.$startDate.sink { [weak self] _ in self?.refresh() }.store(in: &cancellables)
-        store.$endDate.sink { [weak self] _ in self?.refresh() }.store(in: &cancellables)
-        store.$displayMode.sink { [weak self] _ in self?.refresh() }.store(in: &cancellables)
-        store.$style.sink { [weak self] _ in self?.refresh() }.store(in: &cancellables)
-        store.$repeatDaily.sink { [weak self] _ in self?.refresh() }.store(in: &cancellables)
+        // Combine publishes before assignment. Read the committed range on the
+        // next run-loop turn and coalesce edits to the start and end dates.
+        store.objectWillChange
+            .debounce(for: .milliseconds(1), scheduler: RunLoop.main)
+            .sink { [weak self] _ in self?.refresh() }
+            .store(in: &cancellables)
 
         // Timers don't fire while the Mac is asleep, so a range that ended
         // hours ago (or days, if it slept overnight) needs to be caught up
